@@ -24,6 +24,17 @@ jobs:
             --cores 1 \
             -n
 
+      - name: Dry-run with the testing switches on
+        run: |
+          for switch in simulate_retry simulate_failure; do
+            snakemake \
+              --snakefile Snakefile \
+              --configfile config.yaml \
+              --config $switch=True \
+              --cores 1 \
+              -n
+          done
+
       - name: Lint the Snakefile
         run: |
           snakemake \

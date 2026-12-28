@@ -6,4 +6,12 @@
   input_dir: "samples"
   gtf: "samples/Homo_sapiens.GRCh37.85.chr14.gtf"
   samples: ["control_rep1", "control_rep2", "HNRNPCKD_rep1", "HNRNPCKD_rep2"]
+  # Testing aids for panoptes, both off by default. Turn one on with e.g.
+  # `bash run_local.sh --config simulate_retry=True`:
+  #  simulate_retry    the first attempt of one sample's HTSeq_count job fails
+  #                    and is retried; the run still succeeds
+  #  simulate_failure  that job fails on every attempt; the run fails
+  simulate_retry: False
+  simulate_failure: False
+  failing_sample: "control_rep2"
 ...
