@@ -75,6 +75,20 @@ panoptes server on a different host or port, edit the
 `--logger-panoptes-address` value in `run_local.sh` (or override it via the
 `SNAKEMAKE_LOGGER_PANOPTES_ADDRESS` environment variable).
 
+Any arguments to `run_local.sh` are passed on to Snakemake.
+
+# Testing panoptes
+
+Two switches make the run exercise panoptes' error handling. Both are off by
+default (see `config.yaml`) and make one sample's `HTSeq_count` job fail
+(`control_rep2`; change it with `--config failing_sample=...`). Add
+`--forceall` if the workflow has already run, so that every job runs again:
+
+| Command | What happens | In panoptes |
+| --- | --- | --- |
+| `bash run_local.sh --config simulate_retry=True` | the job fails on its first attempt and Snakemake restarts it | the run ends `Done` (14/14) |
+| `bash run_local.sh --config simulate_failure=True` | the job fails on every attempt | the run ends `Error`, with that job marked `Error` |
+
 See the
 [`snakemake-logger-plugin-panoptes` README](https://github.com/panoptes-organization/snakemake-logger-plugin-panoptes)
 for the full list of plugin settings and how it maps Snakemake events to

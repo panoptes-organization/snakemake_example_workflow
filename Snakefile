@@ -1,5 +1,21 @@
 configfile: "config.yaml"
 
+
+def simulated_failure(wildcards, attempt):
+    """1 if this attempt of the sample's HTSeq_count job should fail.
+
+    Testing aids for panoptes, both off by default (see the README):
+    simulate_retry fails only the first attempt, simulate_failure every one.
+    """
+    if wildcards.sample != config["failing_sample"]:
+        return 0
+    if config["simulate_failure"]:
+        return 1
+    if config["simulate_retry"] and attempt == 1:
+        return 1
+    return 0
+
+
 rule finish:
     input:
         counts=os.path.join(config["output_dir"], "counts.htseq.merged.tsv")
@@ -47,10 +63,15 @@ rule HTSeq_count:
     conda:
         "envs/htseq.yaml"
     threads:    1
+    retries: 1 if config["simulate_retry"] or config["simulate_failure"] else 0
+    resources:
+        simulated_failure=simulated_failure
     log:
         os.path.join(config["local_log"], "HTSeq_count_{sample}.log")
     shell:
-        "(htseq-count \
+        "(if [ {resources.simulated_failure} -eq 1 ]; then \
+        echo 'Simulated failure for {wildcards.sample}' >&2; exit 1; fi; \
+        htseq-count \
         --format {params.format} \
         --order {params.order} \
         --stranded {params.stranded} \
